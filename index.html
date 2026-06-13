@@ -237,12 +237,28 @@ main{
 .victory h3{font-size:1.5rem; color:var(--gold); margin-bottom:10px}
 .victory p{font-size:.9rem; line-height:1.6; color:var(--muted); margin-bottom:8px}
 
+/* Usine + chaîne de valeur */
+#factory{width:100%;height:auto;display:block}
+.vchain-head{font-size:.78rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:6px 0 8px}
+#valuechain{display:flex;gap:0;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
+.vc-step{flex:0 0 auto;display:flex;align-items:stretch}
+.vc-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 8px;width:78px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.vc-card svg{width:54px;height:40px}
+.vc-card .vc-name{font-size:.58rem;color:var(--muted);line-height:1.15;min-height:20px}
+.vc-card .vc-plus{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--add)}
+.vc-card.vc-final{border-color:var(--gold)}
+.vc-card.vc-final .vc-plus{color:var(--gold)}
+.vc-arrow{display:flex;align-items:center;color:var(--line);font-size:1.1rem;padding:0 2px}
+.vc-empty{font-size:.8rem;color:var(--muted);padding:6px 2px}
+
 /* Exercice d'atelier */
 .sim-steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .sim-chip{font-size:.68rem;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
 .sim-chip.cur{border-color:var(--gold);color:var(--gold);font-weight:700}
 .sim-chip.done{border-color:var(--add);color:var(--add)}
 .sim-q{font-size:.92rem;font-weight:700;margin-bottom:12px;line-height:1.4}
+.sim-scene{background:linear-gradient(180deg,#2C313D,#222730);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.sim-scene svg{width:100%;height:auto;display:block}
 .exo-zone{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
 .exo-msg{font-size:.82rem;margin-top:8px;min-height:18px;line-height:1.45}
 .exo-msg.bad{color:var(--ass)} .exo-msg.good{color:var(--add)}
@@ -289,8 +305,16 @@ main{
 .a-file{animation:fileX 1s ease-in-out infinite}
 .a-roll{animation:rollY .7s linear infinite}
 .a-rollx{animation:rollX .5s linear infinite}
+@keyframes dropFall{0%{opacity:0;transform:translateY(-2px)}25%{opacity:1}100%{opacity:0;transform:translateY(20px)}}
+@keyframes growY{0%{transform:scaleY(.05)}100%{transform:scaleY(1)}}
+@keyframes beamB{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes scanX{0%,100%{transform:translateX(-32px)}50%{transform:translateX(32px)}}
+.a-drop{animation:dropFall 1s ease-in infinite}
+.a-grow{animation:growY 2.4s ease-out infinite;transform-box:fill-box;transform-origin:bottom}
+.a-beam{animation:beamB .5s steps(2) infinite}
+.a-scan{animation:scanX 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){
-  .a-spin,.a-drill,.a-press,.a-head,.a-spark,.a-fold,.a-flow,.a-file,.a-roll,.a-rollx{animation:none}
+  .a-spin,.a-drill,.a-press,.a-head,.a-spark,.a-fold,.a-flow,.a-file,.a-roll,.a-rollx,.a-drop,.a-grow,.a-beam,.a-scan{animation:none}
 }
 </style>
 </head>
@@ -310,37 +334,18 @@ main{
 <main>
   <!-- ===== ZONE CLIC ===== -->
   <section class="click-zone">
-    <h2>🔧 Atelier manuel</h2>
-    <p class="sub">Clique sur l’étau pour limer une pièce à la main. C’est le tout premier procédé : l’enlèvement de matière… à la force du poignet !</p>
+    <h2>🏭 Ta ligne de production</h2>
+    <p class="sub">Clique sur l’usine pour pousser la production à la main. Les machines que tu achètes apparaissent sur la ligne, reliées par des convoyeurs, et transforment la pièce poste après poste.</p>
     <div id="etabli" title="Clique pour produire !">
-      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- établi -->
-        <rect x="20" y="118" width="160" height="12" rx="3" fill="#3A4150"/>
-        <rect x="34" y="130" width="10" height="16" fill="#3A4150"/>
-        <rect x="156" y="130" width="10" height="16" fill="#3A4150"/>
-        <!-- étau -->
-        <rect x="70" y="96" width="60" height="22" rx="4" fill="#5BA3D9"/>
-        <rect x="78" y="84" width="12" height="16" fill="#4A8AC0"/>
-        <rect x="110" y="84" width="12" height="16" fill="#4A8AC0"/>
-        <circle cx="140" cy="107" r="6" fill="#2C313D"/>
-        <rect x="138" y="93" width="4" height="14" fill="#9AA3B2"/>
-        <!-- pièce serrée -->
-        <rect x="88" y="78" width="24" height="12" rx="2" fill="#F2C14E"/>
-        <!-- lime animée -->
-        <g class="a-file">
-          <rect x="64" y="66" width="74" height="7" rx="3.5" fill="#9AA3B2"/>
-          <rect x="134" y="63" width="22" height="13" rx="5" fill="#FF7A3C"/>
-        </g>
-        <!-- copeaux -->
-        <circle class="a-spark" cx="84" cy="92" r="2" fill="#FF7A3C"/>
-        <circle class="a-spark" cx="100" cy="95" r="1.6" fill="#F2C14E" style="animation-delay:.2s"/>
-        <circle class="a-spark" cx="116" cy="93" r="1.8" fill="#FF7A3C" style="animation-delay:.35s"/>
-      </svg>
+      <svg id="factory" viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
     </div>
     <div class="click-info">
       <span>Par clic : <b id="c-click">1</b></span>
       <span>Total produit : <b id="c-total">0</b></span>
     </div>
+
+    <div class="vchain-head">🔗 Chaîne de valeur de la pièce</div>
+    <div id="valuechain"></div>
 
     <div class="outillage">
       <h3>Outillage (améliore tes clics)</h3>
@@ -1164,12 +1169,14 @@ function buyMachine(id){
   const cost = costOf(m);
   if(state.stock < cost) return;
   state.stock -= cost;
+  const wasFirst = state.owned[id] === 0;
   state.owned[id]++;
   const next = MILESTONES[state.milestones[id]];
   if(next && state.owned[id] >= next){
     state.milestones[id]++;
     toast(`⚙️ Atelier <b>${m.nom}</b> optimisé : production ×2 !`);
   }
+  if(wasFirst){ renderFactory(); renderValueChain(); }
   renderMachines(); save();
 }
 
@@ -1207,6 +1214,122 @@ function openFiche(id){
   showOverlay('ov-fiche');
 }
 
+/* ---------- Scènes animées des simulateurs ----------
+   chaque scène : (i, done) => SVG, où i = index de l'étape en cours.
+   df(k) = vrai si l'étape k est terminée (la machine garde son état acquis). */
+const SCENES = {
+  percage:(i,done)=>{ const df=k=>done||i>k; let s='';
+    s+='<rect x="20" y="120" width="200" height="12" rx="3" fill="#3A4150"/>';
+    s+='<rect x="186" y="14" width="12" height="106" fill="#3A4150"/>';
+    s+='<rect x="116" y="40" width="82" height="12" rx="3" fill="#2C313D"/>';
+    s+='<rect x="70" y="104" width="70" height="16" rx="3" fill="#5BA3D9"/><rect x="60" y="96" width="12" height="22" fill="#4A8AC0"/>';
+    s+=`<rect x="${df(0)?138:150}" y="96" width="12" height="22" fill="#4A8AC0"/>`;
+    s+='<rect x="80" y="88" width="50" height="14" rx="2" fill="#F2C14E"/>';
+    if(df(1)) s+='<circle cx="105" cy="92" r="2.4" fill="#1A1D23"/>';
+    if(df(2)){ const dy=(i===5)?16:0;
+      s+=`<g transform="translate(0 ${dy})"><rect x="83" y="34" width="44" height="20" rx="4" fill="#5BA3D9"/><rect x="101" y="54" width="8" height="13" fill="#9AA3B2"/>`;
+      s+=`<polygon points="101,67 109,67 105,82" fill="#ECEFF4" class="${(i>=3&&!done)?'a-spin':''}"/></g>`; }
+    if(df(4)) s+='<circle class="a-drop" cx="105" cy="80" r="2.4" fill="#5DC97A"/>';
+    if(i===5){ s+='<circle class="a-spark" cx="94" cy="90" r="2" fill="#FF7A3C"/><circle class="a-spark" cx="116" cy="90" r="1.7" fill="#FF7A3C" style="animation-delay:.2s"/>'; }
+    if(done) s+='<rect x="102" y="88" width="6" height="14" fill="#1A1D23"/>';
+    return s; },
+
+  tournage:(i,done)=>{ const df=k=>done||i>k; let s='';
+    s+='<rect x="14" y="110" width="212" height="12" rx="3" fill="#3A4150"/><rect x="20" y="60" width="30" height="50" rx="3" fill="#3A4150"/>';
+    if(df(0)){
+      s+='<defs><clipPath id="scT"><rect x="54" y="74" width="118" height="34" rx="16"/></clipPath></defs>';
+      s+='<rect x="54" y="74" width="118" height="34" rx="16" fill="#F2C14E"/>';
+      if(df(2)){ s+='<g clip-path="url(#scT)"><g class="a-roll">'; for(let y=68;y<=108;y+=8) s+=`<line x1="54" y1="${y}" x2="172" y2="${y}" stroke="#D9A93B" stroke-width="2"/>`; s+='</g></g>'; }
+      s+='<rect x="46" y="70" width="10" height="42" rx="2" fill="#9AA3B2"/>';
+    }
+    if(df(1)){ const tx=(i===5)?-9:0; s+=`<g transform="translate(${tx} 0)"><polygon points="182,90 198,83 198,97" fill="#ECEFF4"/><rect x="194" y="93" width="10" height="20" fill="#5BA3D9"/></g>`; }
+    if(i===5){ s+='<circle class="a-spark" cx="176" cy="84" r="2.2" fill="#FF7A3C"/><circle class="a-spark" cx="174" cy="94" r="1.6" fill="#FF7A3C" style="animation-delay:.2s"/>'; }
+    if(df(4)) s+='<circle class="a-drop" cx="150" cy="74" r="2.2" fill="#5DC97A"/>';
+    return s; },
+
+  fraisage:(i,done)=>{ const df=k=>done||i>k; let s='';
+    s+='<rect x="14" y="112" width="212" height="12" rx="3" fill="#3A4150"/><rect x="100" y="10" width="40" height="16" rx="3" fill="#5BA3D9"/>';
+    if(df(1)){ s+='<rect x="112" y="26" width="16" height="14" fill="#4A8AC0"/>';
+      s+='<defs><clipPath id="scF"><rect x="111" y="40" width="18" height="30" rx="3"/></clipPath></defs><rect x="111" y="40" width="18" height="30" rx="3" fill="#9AA3B2"/>';
+      if(df(2)){ s+='<g clip-path="url(#scF)"><g class="a-rollx">'; for(let x=106;x<=130;x+=6) s+=`<line x1="${x}" y1="40" x2="${x}" y2="70" stroke="#ECEFF4" stroke-width="2"/>`; s+='</g></g>'; } }
+    if(i===5||done) s+='<path d="M70 112 h100 v-14 h-30 v6 h-40 v-6 h-30 z" fill="#F2C14E"/>';
+    else s+='<rect x="70" y="98" width="100" height="14" fill="#F2C14E"/>';
+    if(i===5){ s+='<circle class="a-spark" cx="120" cy="96" r="2" fill="#FF7A3C"/>'; }
+    if(df(4)) s+='<circle class="a-drop" cx="120" cy="74" r="2.2" fill="#5DC97A"/>';
+    return s; },
+
+  laser:(i,done)=>{ const df=k=>done||i>k; const cut=(i===5||done); let s='';
+    s+='<rect x="20" y="20" width="200" height="6" rx="3" fill="#3A4150"/>';
+    if(df(0)) s+='<rect x="40" y="100" width="160" height="20" rx="2" fill="#F2C14E"/>';
+    s+=`<g class="${cut?'a-scan':''}"><rect x="110" y="22" width="20" height="22" rx="4" fill="#5BA3D9"/>`;
+    if(df(3)||cut) s+='<line x1="120" y1="44" x2="120" y2="100" stroke="#E0607A" stroke-width="3" class="a-beam"/><circle cx="120" cy="100" r="4" fill="#E0607A" class="a-beam"/>';
+    s+='</g>';
+    if(cut) s+='<line x1="48" y1="110" x2="192" y2="110" stroke="#1A1D23" stroke-width="2.4" stroke-linecap="round"/>';
+    if(df(4)) s+='<circle class="a-drop" cx="120" cy="96" r="2" fill="#9AA3B2" style="animation-direction:reverse"/>';
+    return s; },
+
+  pliage:(i,done)=>{ const df=k=>done||i>k; let s='';
+    s+='<rect x="40" y="8" width="140" height="8" rx="2" fill="#2C313D"/><rect x="50" y="134" width="120" height="6" rx="2" fill="#2C313D"/>';
+    if(df(0)) s+='<path d="M70 100 L96 100 L120 124 L144 100 L170 100 L170 134 L70 134 Z" fill="#3A4150"/>';
+    if(df(1)){
+      if(i===3||done){
+        s+='<path fill="none" stroke="#F2C14E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M44 96 L120 96 L196 96"><animate attributeName="d" dur="2s" repeatCount="indefinite" keyTimes="0;0.5;0.7;1" values="M44 96 L120 96 L196 96;M66 70 L120 122 L174 70;M66 70 L120 122 L174 70;M44 96 L120 96 L196 96"/></path>';
+        s+='<g><rect x="112" y="18" width="16" height="42" rx="3" fill="#9AA3B2"/><polygon points="112,60 128,60 120,76" fill="#ECEFF4"/><animateTransform attributeName="transform" type="translate" values="0 0;0 44;0 44;0 0" keyTimes="0;0.5;0.7;1" dur="2s" repeatCount="indefinite"/></g>';
+      } else {
+        s+='<rect x="44" y="92" width="152" height="6" rx="3" fill="#F2C14E"/>';
+        if(df(1)) s+='<rect x="176" y="84" width="6" height="14" fill="#5BA3D9"/>';
+      }
+    }
+    return s; },
+
+  emboutissage:(i,done)=>{ const df=k=>done||i>k; const press=(i===4||done); let s='';
+    s+='<rect x="30" y="6" width="160" height="8" rx="2" fill="#2C313D"/>';
+    if(df(0)) s+='<path d="M44 92 H104 A30 30 0 0 0 164 92 H210 V136 H44 Z" fill="#3A4150"/>';
+    if(df(1)){
+      if(press){
+        s+='<path fill="none" stroke="#F2C14E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M50 88 L104 88 L160 88"><animate attributeName="d" dur="2.2s" repeatCount="indefinite" keyTimes="0;0.5;0.68;1" values="M50 88 L104 88 L160 88;M50 88 L104 122 L160 88;M50 88 L104 122 L160 88;M50 88 L104 88 L160 88"/></path>';
+        s+='<g><rect x="96" y="14" width="16" height="22" fill="#9AA3B2"/><path d="M82 36 h44 v4 a22 22 0 0 1 -44 0 z" fill="#5BA3D9"/><animateTransform attributeName="transform" type="translate" values="0 0;0 50;0 50;0 0" keyTimes="0;0.5;0.68;1" dur="2.2s" repeatCount="indefinite"/></g>';
+      } else {
+        s+='<rect x="50" y="84" width="110" height="6" rx="3" fill="#F2C14E"/>';
+        if(df(2)) s+='<circle class="a-drop" cx="104" cy="80" r="2.2" fill="#5DC97A"/>';
+      }
+    }
+    return s; },
+
+  injection:(i,done)=>{ const df=k=>done||i>k; let s='';
+    s+='<polygon points="38,38 72,38 64,60 46,60" fill="#3A4150"/>';
+    if(df(0)){ s+='<circle cx="52" cy="46" r="2" fill="#B07FE0"/><circle cx="58" cy="49" r="2" fill="#B07FE0"/><circle cx="54" cy="52" r="2" fill="#B07FE0"/>'; }
+    s+=`<rect x="20" y="60" width="74" height="24" rx="8" fill="${df(1)?'#9C68C8':'#5BA3D9'}"/>`;
+    s+='<polygon points="94,66 108,70 108,78 94,82" fill="#4A8AC0"/>';
+    const gap=df(2)?0:9;
+    s+=`<rect x="${116-gap}" y="50" width="24" height="48" rx="2" fill="#3A4150"/><rect x="${142+gap}" y="50" width="24" height="48" rx="2" fill="#3A4150"/>`;
+    if(i===3) s+='<line x1="108" y1="74" x2="140" y2="74" stroke="#B07FE0" stroke-width="5" class="a-flow"/>';
+    if(df(4)) s+='<rect x="132" y="62" width="16" height="24" rx="2" fill="#B07FE0"/>';
+    if(i===5||done) s+='<rect x="132" y="104" width="16" height="24" rx="2" fill="#B07FE0"/>';
+    return s; },
+
+  impression:(i,done)=>{ const df=k=>done||i>k; const pr=(i===4||done); let s='';
+    s+='<rect x="40" y="16" width="160" height="6" rx="3" fill="#3A4150"/><rect x="40" y="16" width="6" height="104" fill="#3A4150"/><rect x="194" y="16" width="6" height="104" fill="#3A4150"/>';
+    s+=`<g class="${pr?'a-scan':''}"><rect x="108" y="22" width="18" height="16" rx="3" fill="#5BA3D9"/><polygon points="112,38 122,38 117,48" fill="#9AA3B2"/></g>`;
+    s+='<rect x="60" y="120" width="120" height="6" rx="2" fill="#9AA3B2"/>';
+    if(pr) s+='<g class="a-grow"><rect x="92" y="86" width="56" height="34" rx="2" fill="#5DC97A"/></g>';
+    else if(df(3)) s+='<rect x="92" y="114" width="56" height="6" rx="2" fill="#5DC97A"/>';
+    return s; },
+
+  soudage:(i,done)=>{ const df=k=>done||i>k; const weld=(i===3||done); let s='';
+    s+='<rect x="30" y="92" width="80" height="20" rx="2" fill="#9AA3B2"/><rect x="130" y="92" width="80" height="20" rx="2" fill="#9AA3B2"/><rect x="110" y="92" width="20" height="20" fill="#7E848F"/>';
+    s+=`<g class="${weld?'a-scan':''}"><g transform="rotate(22 116 56)"><rect x="110" y="38" width="11" height="30" rx="4" fill="#5BA3D9"/><polygon points="108,68 122,62 120,76" fill="#9AA3B2"/></g></g>`;
+    if(weld||done) s+='<rect x="60" y="90" width="100" height="6" rx="3" fill="#E0607A"/>';
+    if(weld){ s+='<circle class="a-spark" cx="120" cy="90" r="3.2" fill="#F2C14E"/><circle class="a-spark" cx="112" cy="86" r="1.8" fill="#FF7A3C" style="animation-delay:.15s"/><circle class="a-spark" cx="128" cy="86" r="1.6" fill="#FF7A3C" style="animation-delay:.3s"/>'; }
+    if(df(0)&&!weld) s+='<rect x="60" y="90" width="100" height="2.5" fill="#5DC97A"/>';
+    return s; }
+};
+
+function updateScene(mid, i, done){
+  const svg = document.getElementById('sim-scene-svg');
+  if(svg && SCENES[mid]) svg.innerHTML = SCENES[mid](i, done);
+}
+
 /* ---------- Simulateur d’atelier (moteur à étapes) ---------- */
 let simState = null;
 
@@ -1220,6 +1343,7 @@ function startExo(m){
     <h3 style="margin-bottom:4px">🛠️ Simulateur · <span style="color:${fam.hex}">${m.nom}</span></h3>
     <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">${sim.intro}<br>
       <span style="font-size:.74rem">Entraînement libre : réalise chaque étape dans l’ordre. Tu peux recommencer autant que tu veux.</span></p>
+    <div class="sim-scene"><svg id="sim-scene-svg" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div class="sim-steps" id="sim-steps"></div>
     <div class="exo-zone" id="exo-zone"></div>
     <div class="exo-msg" id="exo-msg"></div>
@@ -1258,6 +1382,7 @@ function simAdvance(okMsg){
 function renderSimStep(){
   const { sim, i } = simState;
   const step = sim.steps[i];
+  updateScene(simState.m.id, i, false);
   const zone = document.getElementById('exo-zone');
   zone.style.pointerEvents = '';
   zone.style.opacity = '';
@@ -1355,6 +1480,7 @@ function simClick(step, zone){
 }
 
 function exoWin(m){
+  updateScene(m.id, SIMS[m.id].steps.length, true);
   document.getElementById('sim-steps').innerHTML =
     SIMS[m.id].steps.map(s => `<span class="sim-chip done">✔ ${s.label}</span>`).join('');
   const zone = document.getElementById('exo-zone');
@@ -1472,7 +1598,165 @@ function renderMemo(){
   }).join('');
 }
 
-/* ---------- Housing : atelier isométrique ---------- */
+/* ---------- Usine : ligne de production + chaîne de valeur (assemblage) ---------- */
+// Valeur (€) ajoutée par chaque procédé (pédagogique) + composant qu'il fabrique
+const VALADD = { percage:2, tournage:3, fraisage:5, laser:6, pliage:8, emboutissage:10, injection:14, impression:18, soudage:25 };
+const COMPNAME = {
+  percage:'Platine percée', tournage:'Axe / arbre', fraisage:'Châssis usiné', laser:'Panneau découpé',
+  pliage:'Équerre pliée', emboutissage:'Carrosserie emboutie', injection:'Roues plastique',
+  impression:'Pièce imprimée 3D', soudage:'Assemblage soudé'
+};
+const RAW_VALUE = 1;
+
+// ----- Composants individuels, centrés en (cx,cy), échelle s -----
+const COMP = {
+  percage:(cx,cy,s)=>{ let o=prism(cx,cy,0.34*s,0.3*s,5*s,'#AEB8C6','#8893A3','#707A88');
+    o+=`<circle cx="${cx-6*s}" cy="${cy-5*s}" r="${2*s}" fill="#2C313D"/><circle cx="${cx+6*s}" cy="${cy-5*s}" r="${2*s}" fill="#2C313D"/>`; return o; },
+  tournage:(cx,cy,s)=>{ const w=20*s,h=5*s;
+    return `<rect x="${cx-w/2}" y="${cy-h}" width="${w}" height="${2*h}" rx="${h}" fill="#9FAAB9"/>`+
+      `<ellipse cx="${cx-w/2}" cy="${cy}" rx="${2.4*s}" ry="${h}" fill="#7E8896"/>`+
+      `<ellipse cx="${cx+w/2}" cy="${cy}" rx="${2.4*s}" ry="${h}" fill="#C2CBD8"/>`+
+      `<rect x="${cx-w/2}" y="${cy-1.8*s}" width="${w}" height="${1.4*s}" fill="#C2CBD8" opacity=".6"/>`; },
+  fraisage:(cx,cy,s)=>{ let o=prism(cx,cy,0.4*s,0.34*s,8*s,'#AEB8C6','#8893A3','#707A88');
+    o+=`<rect x="${cx-7*s}" y="${cy-13*s}" width="${14*s}" height="${4*s}" fill="#3A4150"/>`; return o; },
+  laser:(cx,cy,s)=>{ let o=prism(cx,cy,0.36*s,0.26*s,2.6*s,'#B6C0CD','#8893A3','#707A88');
+    o+=`<polygon points="${cx-12*s},${cy-2.6*s} ${cx-12*s},${cy-7*s} ${cx-7*s},${cy-7*s}" fill="#2C313D"/>`;
+    o+=`<circle cx="${cx}" cy="${cy-4*s}" r="${1.6*s}" fill="#2C313D"/><circle cx="${cx+6*s}" cy="${cy-4*s}" r="${1.6*s}" fill="#2C313D"/>`; return o; },
+  pliage:(cx,cy,s)=>{
+    return `<polygon points="${cx-9*s},${cy+6*s} ${cx-9*s},${cy-6*s} ${cx-4*s},${cy-6*s} ${cx-4*s},${cy+1*s} ${cx+8*s},${cy+1*s} ${cx+8*s},${cy+6*s}" fill="#8893A3"/>`+
+      `<polygon points="${cx-9*s},${cy-6*s} ${cx-6*s},${cy-9*s} ${cx-1*s},${cy-9*s} ${cx-4*s},${cy-6*s}" fill="#AEB8C6"/>`; },
+  emboutissage:(cx,cy,s)=>{
+    return `<polygon points="${cx-11*s},${cy+6*s} ${cx-8*s},${cy-6*s} ${cx+8*s},${cy-6*s} ${cx+11*s},${cy+6*s}" fill="#8893A3"/>`+
+      `<polygon points="${cx-8*s},${cy-6*s} ${cx-5*s},${cy-9*s} ${cx+11*s},${cy-9*s} ${cx+8*s},${cy-6*s}" fill="#AEB8C6"/>`+
+      `<polygon points="${cx+8*s},${cy-6*s} ${cx+11*s},${cy-9*s} ${cx+14*s},${cy+3*s} ${cx+11*s},${cy+6*s}" fill="#707A88"/>`; },
+  injection:(cx,cy,s)=>{
+    return `<circle cx="${cx}" cy="${cy}" r="${9*s}" fill="#B07FE0"/>`+
+      `<circle cx="${cx}" cy="${cy}" r="${9*s}" fill="none" stroke="#7E57A8" stroke-width="${2*s}"/>`+
+      `<circle cx="${cx}" cy="${cy}" r="${3*s}" fill="#5A3E7A"/>`; },
+  impression:(cx,cy,s)=>{ let o='';
+    for(let i=0;i<4;i++) o+=`<rect x="${cx-(7-i*1.3)*s}" y="${cy+3*s-i*3.2*s}" width="${(14-i*2.6)*s}" height="${2.8*s}" fill="#5DC97A" opacity="${(1-i*0.12).toFixed(2)}"/>`;
+    return o; },
+  soudage:(cx,cy,s)=>{
+    return `<rect x="${cx-12*s}" y="${cy-3*s}" width="${11*s}" height="${8*s}" fill="#8893A3"/><rect x="${cx+1*s}" y="${cy-3*s}" width="${11*s}" height="${8*s}" fill="#8893A3"/>`+
+      `<rect x="${cx-1.5*s}" y="${cy-4*s}" width="${3*s}" height="${10*s}" fill="#E0607A"/>`+
+      `<circle cx="${cx}" cy="${cy-5*s}" r="${2*s}" fill="#F2C14E" class="a-spark"/>`; }
+};
+function rawArt(cx,cy,s){ return prism(cx,cy,0.3*s,0.26*s,7*s,'#9FAAB9','#7E8896','#69727F'); }
+
+// ----- Produit assemblé : un petit chariot/rover combinant les composants possédés -----
+function assemblyArt(ids,s){
+  s = s||1; const has = id => ids.indexOf(id) >= 0; let o='';
+  if(has('fraisage')) o += COMP.fraisage(0, 2*s, 0.8*s);
+  else o += `<rect x="${-15*s}" y="${-2*s}" width="${30*s}" height="${8*s}" rx="2" fill="#6E7886"/>`;
+  if(has('tournage')) o += COMP.tournage(0, 13*s, 1.1*s);
+  if(has('injection')){ o += COMP.injection(-15*s, 14*s, 0.7*s); o += COMP.injection(15*s, 14*s, 0.7*s); }
+  if(has('percage')) o += COMP.percage(0, -3*s, 0.7*s);
+  if(has('laser')) o += COMP.laser(-16*s, -1*s, 0.6*s);
+  if(has('emboutissage')) o += COMP.emboutissage(0, -10*s, 0.8*s);
+  if(has('pliage')) o += COMP.pliage(16*s, -12*s, 0.7*s);
+  if(has('impression')) o += COMP.impression(0, -20*s, 0.7*s);
+  if(has('soudage')) o += `<circle cx="${-10*s}" cy="${8*s}" r="${1.6*s}" fill="#E0607A"/><circle cx="${10*s}" cy="${8*s}" r="${1.6*s}" fill="#E0607A"/><circle cx="0" cy="${-6*s}" r="${1.6*s}" fill="#E0607A"/>`;
+  return o;
+}
+
+function ownedMachines(){ return MACHINES.filter(m => state.owned[m.id] > 0); }
+
+function renderValueChain(){
+  const el = document.getElementById('valuechain');
+  if(!el) return;
+  const owned = ownedMachines();
+  if(owned.length === 0){
+    el.innerHTML = '<div class="vc-empty">Achète des machines : chacune fabrique une pièce différente, et toutes s’assemblent en un produit fini dont tu verras grimper le prix de vente.</div>';
+    return;
+  }
+  let html = '';
+  html += `<div class="vc-step"><div class="vc-card"><svg viewBox="-22 -20 44 36">${rawArt(0,4,0.8)}</svg>` +
+          `<div class="vc-plus" style="color:var(--muted)">${RAW_VALUE} €</div><div class="vc-name">Matière première</div></div></div>`;
+  const ids = []; let total = RAW_VALUE;
+  owned.forEach(m => {
+    ids.push(m.id); total += (VALADD[m.id] || 0);
+    const fam = FAM[m.fam];
+    html += '<div class="vc-step"><div class="vc-arrow">+</div>' +
+      `<div class="vc-card"><svg viewBox="-22 -22 44 40">${COMP[m.id](0,2,1)}</svg>` +
+      `<div class="vc-plus">+${VALADD[m.id]} €</div>` +
+      `<div class="vc-name" style="color:${fam.hex}">${COMPNAME[m.id]}</div></div></div>`;
+  });
+  html += '<div class="vc-step"><div class="vc-arrow">=</div>' +
+    `<div class="vc-card vc-final"><svg viewBox="-30 -34 60 56">${assemblyArt(ids.slice(),1)}</svg>` +
+    `<div class="vc-plus">${total} €</div><div class="vc-name">💰 Produit assemblé</div></div></div>`;
+  el.innerHTML = html;
+}
+
+function factoryNodes(n){
+  const xs = [60, 180, 300], ys = [78, 150, 222], per = 3;
+  const pts = [];
+  for(let k=0;k<n;k++){
+    const row = Math.floor(k/per); let col = k % per;
+    if(row % 2 === 1) col = per - 1 - col;
+    pts.push([xs[col], ys[row]]);
+  }
+  const pIn = [Math.max(14, pts[0][0]-46), pts[0][1]];
+  const lastRow = Math.floor((n-1)/per);
+  const dir = lastRow % 2 === 0 ? 1 : -1;
+  const last = pts[n-1];
+  const pOut = [Math.min(346, Math.max(14, last[0] + dir*48)), last[1]];
+  return { pts, pIn, pOut };
+}
+
+function renderFactory(){
+  const svg = document.getElementById('factory');
+  if(!svg) return;
+  const owned = ownedMachines();
+  let s = '';
+  for(let gx=0; gx<360; gx+=40){ s += `<line x1="${gx}" y1="0" x2="${gx-130}" y2="260" stroke="#2C313D" stroke-width="1" opacity=".4"/>`; }
+
+  if(owned.length === 0){
+    s += '<rect x="120" y="150" width="120" height="12" rx="3" fill="#3A4150"/>';
+    s += '<rect x="160" y="128" width="40" height="20" rx="4" fill="#5BA3D9"/><rect x="174" y="116" width="12" height="14" fill="#F2C14E"/>';
+    s += '<g class="a-file"><rect x="146" y="104" width="60" height="6" rx="3" fill="#9AA3B2"/><rect x="202" y="101" width="18" height="11" rx="5" fill="#FF7A3C"/></g>';
+    s += '<circle class="a-spark" cx="164" cy="126" r="2" fill="#FF7A3C"/><circle class="a-spark" cx="188" cy="127" r="1.6" fill="#F2C14E" style="animation-delay:.2s"/>';
+    s += '<text x="180" y="206" text-anchor="middle" fill="#9AA3B2" font-size="11" font-family="JetBrains Mono, monospace">Atelier manuel — achète une machine</text>';
+    svg.innerHTML = s; return;
+  }
+
+  const n = owned.length;
+  const { pts, pIn, pOut } = factoryNodes(n);
+  const nodes = [pIn, ...pts, pOut];
+
+  // convoyeurs
+  for(let k=0;k<nodes.length-1;k++){
+    const a = nodes[k], b = nodes[k+1];
+    s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#23272E" stroke-width="11" stroke-linecap="round"/>`;
+    s += `<line class="a-flow" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#4A5263" stroke-width="3"/>`;
+  }
+
+  // feeder (matière) + zone d'assemblage/expédition (produit fini + €)
+  s += `<g transform="translate(${pIn[0]-2} ${pIn[1]})"><rect x="-12" y="-9" width="20" height="18" rx="2" fill="#6E4A29"/><rect x="-12" y="-9" width="20" height="5" fill="#8A5E36"/></g>`;
+  let total = RAW_VALUE; const allIds = owned.map(m=>m.id); allIds.forEach(id=> total += (VALADD[id]||0));
+  s += `<g transform="translate(${pOut[0]+6} ${pOut[1]})"><rect x="-22" y="-22" width="44" height="40" rx="4" fill="#262B34" stroke="#3A4150"/>` +
+       `<g transform="translate(0 -2) scale(.62)">${assemblyArt(allIds,1)}</g>` +
+       `<text x="0" y="16" text-anchor="middle" fill="#F2C14E" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">${total} €</text></g>`;
+
+  // stations
+  pts.forEach((p, k) => {
+    const m = owned[k]; const fam = FAM[m.fam];
+    s += prism(p[0], p[1], 0.46, 0.42, 17, '#454D5C', '#2C313D', '#3A4150');
+    s += `<polygon points="${p[0]-12},${p[1]-17} ${p[0]+12},${p[1]-17} ${p[0]+6},${p[1]-23} ${p[0]-6},${p[1]-23}" fill="${fam.hex}"/>`;
+    s += `<circle cx="${p[0]+8}" cy="${p[1]-19}" r="2.2" fill="#5DC97A" class="a-spark"/>`;
+    s += `<text x="${p[0]}" y="${p[1]+16}" text-anchor="middle" fill="#ECEFF4" font-size="8" font-family="JetBrains Mono, monospace">${m.nom}</text>`;
+  });
+
+  // jetons : chaque tronçon transporte une PIÈCE DISTINCTE (le composant fabriqué par la machine quittée)
+  for(let k=0;k<nodes.length-1;k++){
+    const a = nodes[k], b = nodes[k+1];
+    const dur = (2.2 + k*0.15).toFixed(2);
+    const pathStr = `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;
+    const token = (k === 0) ? rawArt(0,0,0.6) : COMP[owned[k-1].id](0,0,0.6);
+    s += `<g><g>${token}</g><animateMotion dur="${dur}s" repeatCount="indefinite" path="${pathStr}"/></g>`;
+  }
+
+  svg.innerHTML = s;
+}
 const ISO = { N:6, tw:52, th:26, ox:200, oy:80, wallH:58 };
 function isoX(i,j){ return ISO.ox + (i - j) * ISO.tw/2; }
 function isoY(i,j){ return ISO.oy + (i + j) * ISO.th/2; }
@@ -1913,6 +2197,8 @@ renderTools();
 renderMachines();
 renderMemo();
 renderHousing();
+renderFactory();
+renderValueChain();
 updateCounters();
 bindClose();
 document.getElementById('btn-memo').onclick = () => { renderMemo(); showOverlay('ov-memo'); };
