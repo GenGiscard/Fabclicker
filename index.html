@@ -953,16 +953,16 @@ const SIMS = {
    wall = true -> objet à accrocher au mur (avec perspective)
    icon = pictogramme dessiné sur l'affiche murale -------------------------- */
 const DECOS = [
-  { e:'🪑', nom:'Table et chaises',          cost:30000,        s:1.3,  floor:true },
-  { e:'🖼️', nom:'Poster « Sécurité »',       cost:90000,        wall:true, icon:'⚠️' },
-  { e:'🪴', nom:'Plante verte',              cost:300000,       s:1.05 },
-  { e:'☕', nom:'Machine à café',            cost:1200000,      s:0.7 },
-  { e:'🛋️', nom:'Canapé',                    cost:6000000,      s:1.45 },
-  { e:'🕹️', nom:'Borne d’arcade rétro',      cost:30000000,     s:1.15 },
-  { e:'🐠', nom:'Aquarium',                  cost:120000000,    s:1.05 },
-  { e:'🔧', nom:'Mur d’outils chromés',      cost:600000000,    wall:true, icon:'🛠️' },
-  { e:'🌴', nom:'Palmier en pot',            cost:1500000000,   s:1.6 },
-  { e:'🏆', nom:'Statue du Chef d’atelier',  cost:5000000000,   s:1.3 }
+  { e:'🪑', nom:'Table et chaises',          cost:30000,        s:1,    sprite:'table' },
+  { e:'🖼️', nom:'Poster « Sécurité »',       cost:90000,        wall:true, motif:'warn' },
+  { e:'🪴', nom:'Plante verte',              cost:300000,       s:1,    sprite:'plant' },
+  { e:'☕', nom:'Machine à café',            cost:1200000,      s:0.9,  sprite:'coffee' },
+  { e:'🛋️', nom:'Canapé',                    cost:6000000,      s:1,    sprite:'sofa' },
+  { e:'🕹️', nom:'Borne d’arcade rétro',      cost:30000000,     s:1,    sprite:'arcade' },
+  { e:'🐠', nom:'Aquarium',                  cost:120000000,    s:1,    sprite:'aquarium' },
+  { e:'🔧', nom:'Mur d’outils chromés',      cost:600000000,    wall:true, motif:'tools' },
+  { e:'🌴', nom:'Palmier en pot',            cost:1500000000,   s:1.1,  sprite:'palm' },
+  { e:'🏆', nom:'Statue du Chef d’atelier',  cost:5000000000,   s:1,    sprite:'trophy' }
 ];
 /* ---------- État ---------- */
 const state = {
@@ -1502,6 +1502,111 @@ function buildRoomSVG(){
   return s;
 }
 
+/* ---------- Sprites isométriques vectoriels (plus d'emoji dans la scène) ---------- */
+// Prisme isométrique : 3 faces ombrées (gauche, droite, dessus). lift = surélévation.
+function prism(cx, cy, fw, fd, hgt, top, left, right, lift){
+  lift = lift || 0; const by = cy - lift;
+  const ux=ISO.tw/2*fw, uy=ISO.th/2*fw, vx=-ISO.tw/2*fd, vy=ISO.th/2*fd;
+  const P1=[cx-ux-vx,by-uy-vy], P2=[cx+ux-vx,by+uy-vy], P3=[cx+ux+vx,by+uy+vy], P4=[cx-ux+vx,by-uy+vy];
+  const U=p=>[p[0],p[1]-hgt];
+  return `<polygon points="${P(P3)} ${P(P4)} ${P(U(P4))} ${P(U(P3))}" fill="${left}"/>` +
+         `<polygon points="${P(P2)} ${P(P3)} ${P(U(P3))} ${P(U(P2))}" fill="${right}"/>` +
+         `<polygon points="${P(U(P1))} ${P(U(P2))} ${P(U(P3))} ${P(U(P4))}" fill="${top}"/>`;
+}
+// décalage en cellules le long des axes iso (a = axe i, b = axe j)
+function isoShift(cx, cy, a, b){ return [cx + ISO.tw/2*(a-b), cy + ISO.th/2*(a+b)]; }
+// quad sur la face avant-droite d'un prisme (pour écrans, etc.)
+function rightFaceQuad(cx, cy, fw, fd, t0, t1, h0, h1){
+  const ux=ISO.tw/2*fw, uy=ISO.th/2*fw, vx=-ISO.tw/2*fd, vy=ISO.th/2*fd;
+  const P2=[cx+ux-vx,cy+uy-vy], P3=[cx+ux+vx,cy+uy+vy];
+  const E=[P3[0]-P2[0], P3[1]-P2[1]];
+  const at=(t,hh)=>[P2[0]+E[0]*t, P2[1]+E[1]*t-hh];
+  return `${P(at(t0,h0))} ${P(at(t1,h0))} ${P(at(t1,h1))} ${P(at(t0,h1))}`;
+}
+const N1 = n => n.toFixed(1);
+
+const SPRITES = {
+  table:(cx,cy,s)=>{
+    let o='';
+    const st=(a,b)=>{ const p=isoShift(cx,cy,a,b); return prism(p[0],p[1],0.1,0.1,9*s,'#8A5E36','#5C3D22','#73502E'); };
+    o += st(0.46,0) + st(-0.46,0);                       // 2 tabourets
+    const lh=13*s, ux=ISO.tw/2*0.32, uy=ISO.th/2*0.32, vx=-ISO.tw/2*0.27, vy=ISO.th/2*0.27;
+    [[cx+ux+vx,cy+uy+vy],[cx+ux-vx,cy+uy-vy],[cx-ux+vx,cy-uy+vy]].forEach(c=>{
+      o += `<line x1="${N1(c[0])}" y1="${N1(c[1])}" x2="${N1(c[0])}" y2="${N1(c[1]-lh)}" stroke="#5C3D22" stroke-width="2.4"/>`;
+    });
+    o += prism(cx,cy,0.42,0.36,3.5*s,'#B07A45','#6E4A29','#8A5E36',lh);   // plateau
+    return o;
+  },
+  plant:(cx,cy,s)=>{
+    let o = prism(cx,cy,0.16,0.15,9*s,'#C8693C','#7E3E20','#A85531');     // pot
+    const top = cy - 9*s - 2;
+    [[0,-9,9,7],[-7,-4,7,6],[7,-4,7,6],[0,-15,7,6],[-4,-10,6,5],[4,-10,6,5]].forEach((L,i)=>{
+      o += `<ellipse cx="${N1(cx+L[0]*s)}" cy="${N1(top+L[1]*s)}" rx="${N1(L[2]*s)}" ry="${N1(L[3]*s)}" fill="${i%2?'#5DA64C':'#3C6E32'}"/>`;
+    });
+    return o;
+  },
+  coffee:(cx,cy,s)=>{
+    let o = prism(cx,cy,0.13,0.12,15*s,'#4A5263','#2C313D','#3A4150');    // corps (petit)
+    o += `<rect x="${N1(cx-3*s)}" y="${N1(cy-5*s)}" width="${N1(6*s)}" height="${N1(4*s)}" rx="1" fill="#ECEFF4"/>`; // tasse
+    o += `<circle cx="${N1(cx)}" cy="${N1(cy-12*s)}" r="${N1(1.4*s)}" fill="#E0607A"/>`;                              // bouton
+    return o;
+  },
+  sofa:(cx,cy,s)=>{
+    const F={t:'#4E8FBF',l:'#2E5E82',r:'#3C7299'}, A={t:'#5C9BC8',l:'#345E80',r:'#46789C'};
+    const bk=isoShift(cx,cy,0,-0.2), al=isoShift(cx,cy,0.4,0), ar=isoShift(cx,cy,-0.4,0);
+    let o = prism(bk[0],bk[1],0.44,0.07,14*s,A.t,A.l,A.r,6*s);            // dossier (au fond)
+    o += prism(al[0],al[1],0.07,0.28,11*s,A.t,A.l,A.r);                   // accoudoir
+    o += prism(ar[0],ar[1],0.07,0.28,11*s,A.t,A.l,A.r);
+    o += prism(cx,cy,0.44,0.28,7*s,F.t,F.l,F.r);                          // assise (devant)
+    return o;
+  },
+  arcade:(cx,cy,s)=>{
+    let o = prism(cx,cy,0.2,0.17,30*s,'#3A2E55','#241B38','#2E2447');     // borne
+    o += `<polygon points="${rightFaceQuad(cx,cy,0.2,0.17,0.18,0.82,16*s,27*s)}" fill="#5DC2E0"/>`; // écran
+    o += `<polygon points="${rightFaceQuad(cx,cy,0.2,0.17,0.2,0.8,5*s,11*s)}" fill="#1A1227"/>`;     // panneau
+    o += `<polygon points="${rightFaceQuad(cx,cy,0.2,0.17,0,1,30*s,34*s)}" fill="#E0607A"/>`;        // fronton
+    return o;
+  },
+  aquarium:(cx,cy,s)=>{
+    let o = prism(cx,cy,0.3,0.2,16*s,'rgba(110,190,225,.5)','rgba(40,110,150,.55)','rgba(70,150,195,.5)'); // eau
+    o += prism(cx,cy,0.3,0.2,2.5*s,'#2C313D','#1F242C','#262B33',16*s);   // couvercle
+    o += `<circle cx="${N1(cx+2*s)}" cy="${N1(cy-7*s)}" r="${N1(2*s)}" fill="#F2C14E"/>`;             // poisson
+    o += `<circle cx="${N1(cx-4*s)}" cy="${N1(cy-9*s)}" r="${N1(1.3*s)}" fill="#FF7A3C"/>`;
+    return o;
+  },
+  palm:(cx,cy,s)=>{
+    let o = prism(cx,cy,0.16,0.15,8*s,'#C8693C','#7E3E20','#A85531');     // pot
+    const baseY = cy - 8*s, topY = baseY - 26*s;
+    o += `<rect x="${N1(cx-1.6*s)}" y="${N1(topY)}" width="${N1(3.2*s)}" height="${N1(26*s)}" fill="#6E4A29"/>`; // tronc
+    [[-1,-1],[1,-1],[-1.3,0.1],[1.3,0.1],[0,-1.5]].forEach(d=>{
+      o += `<path d="M${N1(cx)} ${N1(topY)} q ${N1(d[0]*15*s)} ${N1(d[1]*9*s)} ${N1(d[0]*22*s)} ${N1((d[1]*2+3)*s)}" stroke="#3C8C3F" stroke-width="${N1(3*s)}" fill="none" stroke-linecap="round"/>`;
+    });
+    return o;
+  },
+  trophy:(cx,cy,s)=>{
+    let o = prism(cx,cy,0.18,0.16,7*s,'#3A4150','#23272E','#2E333B');     // socle
+    const b = cy - 7*s;
+    o += `<path d="M${N1(cx-7*s)} ${N1(b-4*s)} Q${N1(cx-9*s)} ${N1(b-16*s)} ${N1(cx)} ${N1(b-16*s)} Q${N1(cx+9*s)} ${N1(b-16*s)} ${N1(cx+7*s)} ${N1(b-4*s)} Z" fill="#F2C14E"/>`; // coupe
+    o += `<rect x="${N1(cx-2*s)}" y="${N1(b-4*s)}" width="${N1(4*s)}" height="${N1(4*s)}" fill="#D9A93B"/>`; // pied
+    o += `<path d="M${N1(cx-7*s)} ${N1(b-13*s)} q ${N1(-5*s)} ${N1(1*s)} ${N1(-3.5*s)} ${N1(6*s)}" stroke="#D9A93B" stroke-width="${N1(1.6*s)}" fill="none"/>`;
+    o += `<path d="M${N1(cx+7*s)} ${N1(b-13*s)} q ${N1(5*s)} ${N1(1*s)} ${N1(3.5*s)} ${N1(6*s)}" stroke="#D9A93B" stroke-width="${N1(1.6*s)}" fill="none"/>`;
+    return o;
+  }
+};
+
+function wallMotif(d, cx, cy){
+  if(d.motif === 'warn'){
+    return `<polygon points="${N1(cx)},${N1(cy-7)} ${N1(cx-7)},${N1(cy+5)} ${N1(cx+7)},${N1(cy+5)}" fill="#F2C14E" stroke="#1A1D23" stroke-width="0.8"/>` +
+           `<rect x="${N1(cx-0.9)}" y="${N1(cy-3)}" width="1.8" height="4.6" fill="#1A1D23"/>` +
+           `<rect x="${N1(cx-0.9)}" y="${N1(cy+3)}" width="1.8" height="1.8" fill="#1A1D23"/>`;
+  }
+  // 'tools' : clé + tournevis croisés
+  return `<line x1="${N1(cx-5)}" y1="${N1(cy+6)}" x2="${N1(cx+5)}" y2="${N1(cy-6)}" stroke="#9AA3B2" stroke-width="2.2" stroke-linecap="round"/>` +
+         `<circle cx="${N1(cx-5)}" cy="${N1(cy+6)}" r="2" fill="none" stroke="#9AA3B2" stroke-width="1.4"/>` +
+         `<line x1="${N1(cx+5)}" y1="${N1(cy+6)}" x2="${N1(cx-4)}" y2="${N1(cy-6)}" stroke="#C0C7D1" stroke-width="2.2" stroke-linecap="round"/>` +
+         `<rect x="${N1(cx-5)}" y="${N1(cy+5)}" width="2.6" height="3" fill="#C0C7D1"/>`;
+}
+
 function renderFloorObj({ p, idx }){
   const d = DECOS[p.k];
   const sc = d.s || 1;
@@ -1509,10 +1614,10 @@ function renderFloorObj({ p, idx }){
   const cy = isoY(p.i + 0.5, p.j + 0.5);
   const sel = idx === isoSel;
   const ring = sel
-    ? `<ellipse cx="${cx.toFixed(1)}" cy="${(cy+4).toFixed(1)}" rx="${(17*sc).toFixed(1)}" ry="${(8*sc).toFixed(1)}" fill="rgba(242,193,78,.12)" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 3"/>`
-    : `<ellipse cx="${cx.toFixed(1)}" cy="${(cy+4).toFixed(1)}" rx="${(14*sc).toFixed(1)}" ry="${(6.5*sc).toFixed(1)}" fill="rgba(0,0,0,.25)"/>`;
-  return `<g class="iso-obj" data-idx="${idx}">${ring}` +
-    `<text x="${cx.toFixed(1)}" y="${(cy+8).toFixed(1)}" text-anchor="middle" font-size="${(28*sc).toFixed(1)}">${d.e}</text></g>`;
+    ? `<ellipse cx="${N1(cx)}" cy="${N1(cy+4)}" rx="${N1(18*sc)}" ry="${N1(8.5*sc)}" fill="rgba(242,193,78,.12)" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 3"/>`
+    : `<ellipse cx="${N1(cx)}" cy="${N1(cy+4)}" rx="${N1(14*sc)}" ry="${N1(6.5*sc)}" fill="rgba(0,0,0,.28)"/>`;
+  const art = (SPRITES[d.sprite] || (()=> ''))(cx, cy, sc);
+  return `<g class="iso-obj" data-idx="${idx}">${ring}${art}</g>`;
 }
 
 function wallAnchor(p){
@@ -1541,7 +1646,7 @@ function renderWallObj({ p, idx }){
   return `<g class="iso-obj" data-idx="${idx}">` +
     `<polygon points="${P(TL)} ${P(TR)} ${P(BR)} ${P(BL)}" fill="#2A2F38" stroke="${frameStroke}" stroke-width="${sel?2:1}"/>` +
     `<polygon points="${P(iTL)} ${P(iTR)} ${P(iBR)} ${P(iBL)}" fill="#E8EDF2"/>` +
-    `<text x="${cx.toFixed(1)}" y="${(cy+5).toFixed(1)}" text-anchor="middle" font-size="14">${d.icon || d.e}</text></g>`;
+    wallMotif(d, cx, cy) + `</g>`;
 }
 
 function renderObjects(){
