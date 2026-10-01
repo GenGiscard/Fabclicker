@@ -2161,10 +2161,6 @@ etabli.addEventListener('click', e => {
   const r = etabli.getBoundingClientRect();
   doClick(e.clientX - r.left, e.clientY - r.top);
 });
-etabli.addEventListener('keydown', e => {
-  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); doClick(etabli.clientWidth/2, etabli.clientHeight/2); }
-});
-etabli.tabIndex = 0;
 
 /* ---------- Boucle ---------- */
 let lastButtons = '';
